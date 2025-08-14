@@ -1,10 +1,9 @@
 from django.shortcuts import redirect, render
 from django.contrib.auth.models import User
 from django.contrib.auth import  authenticate
-from .models import QRCodeEntry
+from .models import QRCodeEntry,Order
 from .qrmaker import generate_qr_from_data
 from .emailSender import send_qr_email
-
 # Create your views here.
 def login(request):
     if request.method == 'POST':
@@ -38,19 +37,25 @@ def signup(request):
 def submit_form(request, userid):
     if request.method == "POST":
         data = {
-            "Customer Name": request.POST.get("customer_name"),
+            "Customer_Name": request.POST.get("customer_name"),
             "Quantity": request.POST.get("quantity"),
-            "Total Price": request.POST.get("total_price"),
+            "Total_Price": request.POST.get("total_price"),
             "Discount": request.POST.get("discount"),
             "GST": request.POST.get("gst"),
         }
-
+       
         user_email = request.POST.get("email")
         entry = QRCodeEntry.objects.create(user_id=userid)
 
         # Generate QR and link to entry
         generate_qr_from_data(data, entry)
-
+        order = Order.objects.create(
+        customer_name=data["Customer_Name"],
+        quantity=data["Quantity"],
+        total_price=data["Total_Price"],
+        discount=data["Discount"],
+        gst=data["GST"]
+        )
         # ✅ Send email with QR
         send_qr_email(user_email, entry)
 
@@ -60,6 +65,9 @@ def submit_form(request, userid):
         })
     return render(request, 'qr/home.html', {'userid': userid})
 
+def store(request,userid):
+    posts = Order.objects.all()
+    return render(request, 'qr/store.html',{"posts":posts, "userid":userid})
 
 def logout(request):
     return render(request,'qr/test.html')

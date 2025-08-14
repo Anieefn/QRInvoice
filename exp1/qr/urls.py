@@ -5,4 +5,5 @@ urlpatterns = [
     path("signup/",views.signup, name= 'signup'),
     path("home/<int:userid>/", views.submit_form, name='home'),
     path("logout", views.logout, name='logout'),
+    path("store/<int:userid>/",views.store, name="store")
 ]
