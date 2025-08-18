@@ -57,7 +57,7 @@ def submit_form(request, userid):
         gst=data["GST"]
         )
         # ✅ Send email with QR
-        send_qr_email(user_email, entry)
+        send_qr_email(user_email, entry, data)
 
         return render(request, 'qr/home.html', {
             'userid': userid,

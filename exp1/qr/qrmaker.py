@@ -3,8 +3,26 @@ import os
 from django.conf import settings
 
 def generate_qr_from_data(data_dict, entry):
-    qr_data = '\n'.join(f"{key}: {value}" for key, value in data_dict.items())
+    # Format QR content like an invoice
+    qr_data = f"""
+🧾 INVOICE — Thank you for your order!
 
+───────────────────────────────
+Customer Name : {data_dict.get('Customer_Name', 'N/A')}
+Quantity      : {data_dict.get('Quantity', 'N/A')}
+Unit Price    : ₹{data_dict.get('Unit_Price', 'N/A')}
+Subtotal      : ₹{data_dict.get('Total_Price', 'N/A')}
+Discount      : ₹{data_dict.get('Discount', 'N/A')}
+GST           : ₹{data_dict.get('GST', 'N/A')}
+Grand Total   : ₹{data_dict.get('Final_Amount', 'N/A')}
+───────────────────────────────
+Date          : {data_dict.get('Date', 'DD-MM-YYYY')}
+Invoice No    : {data_dict.get('Invoice_No', 'INV0001')}
+
+📎 Scan to view invoice details.
+"""
+
+    # Generate QR code
     qr = qrcode.QRCode(version=1, box_size=10, border=4)
     qr.add_data(qr_data)
     qr.make(fit=True)
